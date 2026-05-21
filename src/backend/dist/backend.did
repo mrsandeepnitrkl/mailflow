@@ -1,0 +1,425 @@
+type UserSuggestion = 
+ record {
+   displayName: text;
+   email: text;
+   userId: UserId;
+ };
+type UserStatus = 
+ variant {
+   Active;
+   Locked;
+   Suspended;
+ };
+type UserRole__1 = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserRole = 
+ variant {
+   Admin;
+   User;
+ };
+type UserId = text;
+type User = 
+ record {
+   createdAt: Timestamp;
+   displayName: text;
+   email: text;
+   id: UserId;
+   lastLoginAt: Timestamp;
+   mustChangePassword: bool;
+   passwordHash: text;
+   principalId: text;
+   role: UserRole;
+   sessionToken: text;
+   signature: text;
+   status: UserStatus;
+   storageQuota: nat;
+   storageUsed: nat;
+   theme: text;
+   vacationEnabled: bool;
+   vacationMessage: text;
+ };
+type Timestamp = int;
+type SpamReport = 
+ record {
+   createdAt: Timestamp;
+   emailId: EmailId;
+   id: SpamId;
+   reason: text;
+   reportedBy: UserId;
+ };
+type SpamId = text;
+type ResetReqId = text;
+type PublicUser = 
+ record {
+   createdAt: Timestamp;
+   displayName: text;
+   email: text;
+   id: UserId;
+   lastLoginAt: Timestamp;
+   mustChangePassword: bool;
+   principalId: text;
+   role: UserRole;
+   signature: text;
+   status: UserStatus;
+   storageQuota: nat;
+   storageUsed: nat;
+   theme: text;
+   vacationEnabled: bool;
+   vacationMessage: text;
+ };
+type PasswordResetStatus = 
+ variant {
+   Approved;
+   Pending;
+   Rejected;
+ };
+type PasswordResetRequest = 
+ record {
+   id: ResetReqId;
+   requestNote: text;
+   requestedAt: Timestamp;
+   resolvedAt: opt Timestamp;
+   status: PasswordResetStatus;
+   userId: UserId;
+ };
+type PagedResult = 
+ record {
+   items: vec Email;
+   limit: nat;
+   page: nat;
+   total: nat;
+ };
+type PageRequest = 
+ record {
+   limit: nat;
+   page: nat;
+ };
+type NotificationType = 
+ variant {
+   AdminAlert;
+   NewEmail;
+   SecurityAlert;
+ };
+type Notification = 
+ record {
+   createdAt: Timestamp;
+   id: NotifId;
+   isRead: bool;
+   message: text;
+   notifType: NotificationType;
+   title: text;
+   userId: UserId;
+ };
+type NotifId = text;
+type LoginLog = 
+ record {
+   id: LogId;
+   ipAddress: text;
+   loginAt: Timestamp;
+   success: bool;
+   userAgent: text;
+   userId: UserId;
+ };
+type LogId = text;
+type LabelId = text;
+type Label = 
+ record {
+   color: text;
+   id: LabelId;
+   name: text;
+   userId: UserId;
+ };
+type GroupId = text;
+type Group = 
+ record {
+   aliasEmail: text;
+   createdAt: Timestamp;
+   description: text;
+   id: GroupId;
+   memberIds: vec UserId;
+   name: text;
+ };
+type FilterRuleId = text;
+type FilterRule = 
+ record {
+   actions: vec FilterAction;
+   conditions: vec FilterCondition;
+   id: FilterRuleId;
+   isEnabled: bool;
+   name: text;
+   userId: UserId;
+ };
+type FilterOperator = 
+ variant {
+   Contains;
+   Equals;
+   StartsWith;
+ };
+type FilterField = 
+ variant {
+   Body;
+   From;
+   Subject;
+   To;
+ };
+type FilterCondition = 
+ record {
+   field: FilterField;
+   operator: FilterOperator;
+   value: text;
+ };
+type FilterActionType = 
+ variant {
+   AddLabel;
+   DeleteEmail;
+   MarkRead;
+   MoveToFolder;
+   StarEmail;
+ };
+type FilterAction = 
+ record {
+   actionType: FilterActionType;
+   value: text;
+ };
+type EmailId = text;
+type Email = 
+ record {
+   attachmentIds: vec AttachId;
+   bccEmails: vec text;
+   bodyHtml: text;
+   bodyText: text;
+   ccEmails: vec text;
+   createdAt: Timestamp;
+   folderId: text;
+   fromEmail: text;
+   fromName: text;
+   id: EmailId;
+   isImportant: bool;
+   isMuted: bool;
+   isRead: bool;
+   isStarred: bool;
+   labels: vec LabelId;
+   scheduledAt: opt Timestamp;
+   sentAt: opt Timestamp;
+   subject: text;
+   threadId: text;
+   toEmails: vec text;
+ };
+type DomainId = text;
+type Domain = 
+ record {
+   createdAt: Timestamp;
+   dkimRecord: text;
+   dmarcRecord: text;
+   domain: text;
+   id: DomainId;
+   isDefault: bool;
+   isVerified: bool;
+   mxRecord: text;
+   spfRecord: text;
+ };
+type AuditLog = 
+ record {
+   action: text;
+   details: text;
+   id: AuditId;
+   ipAddress: text;
+   timestamp: Timestamp;
+   userId: UserId;
+ };
+type AuditId = text;
+type AttachId = text;
+type AppSettings = 
+ record {
+   allowThemeChange: bool;
+   brandName: text;
+   defaultTheme: text;
+   logoUrl: text;
+   primaryColor: text;
+ };
+type AdminStats = 
+ record {
+   activeUsers: nat;
+   emailsSentToday: nat;
+   lockedUsers: nat;
+   spamReports: nat;
+   suspendedUsers: nat;
+   totalDomains: nat;
+   totalEmails: nat;
+   totalGroups: nat;
+   totalUsers: nat;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  adminChangeUserPassword: (adminToken: text, userId: UserId, tempPassword:
+   text) -> (variant {
+               err: text;
+               ok;
+             });
+  adminCreateUser: (adminToken: text, email: text, displayName: text,
+   tempPassword: text, role: UserRole) ->
+   (variant {
+      err: text;
+      ok: PublicUser;
+    });
+  adminUpdateOwnCredentials: (adminToken: text, newEmail: opt text,
+   currPassword: text, newPassword: opt text) -> (variant {
+                                                    err: text;
+                                                    ok;
+                                                  });
+  assignCallerUserRole: (user: principal, role: UserRole__1) -> ();
+  changePassword: (token: text, currentPassword: text, newPassword: text) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  createDomain: (adminToken: text, input: Domain) ->
+   (variant {
+      err: text;
+      ok: Domain;
+    });
+  createFilterRule: (input: FilterRule) ->
+   (variant {
+      err: text;
+      ok: FilterRule;
+    });
+  createGroup: (adminToken: text, input: Group) ->
+   (variant {
+      err: text;
+      ok: Group;
+    });
+  createLabel: (input: Label) -> (variant {
+                                    err: text;
+                                    ok: Label;
+                                  });
+  createSpamReport: (input: SpamReport) ->
+   (variant {
+      err: text;
+      ok: SpamReport;
+    });
+  deleteDomain: (adminToken: text, domainId: DomainId) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  deleteEmail: (emailId: EmailId) -> (variant {
+                                        err: text;
+                                        ok;
+                                      });
+  deleteFilterRule: (ruleId: FilterRuleId) -> (variant {
+                                                 err: text;
+                                                 ok;
+                                               });
+  deleteGroup: (adminToken: text, groupId: GroupId) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  deleteLabel: (labelId: LabelId) -> (variant {
+                                        err: text;
+                                        ok;
+                                      });
+  deleteUser: (adminToken: text, userId: UserId) -> (variant {
+                                                       err: text;
+                                                       ok;
+                                                     });
+  getAdminStats: (adminToken: text) -> (AdminStats);
+  getAppSettings: () -> (AppSettings) query;
+  getAuditLogs: (userId: UserId) -> (vec AuditLog) query;
+  getCallerUserRole: () -> (UserRole__1) query;
+  getDomains: () -> (vec Domain) query;
+  getEmailById: (emailId: EmailId) -> (opt Email) query;
+  getEmails: (userId: UserId, folderId: text, page: PageRequest) ->
+   (PagedResult) query;
+  getFilterRules: (userId: UserId) -> (vec FilterRule) query;
+  getGroups: () -> (vec Group) query;
+  getLabels: (userId: UserId) -> (vec Label) query;
+  getLoginLogs: (userId: UserId) -> (vec LoginLog) query;
+  getNotifications: (userId: UserId) -> (vec Notification) query;
+  getPasswordResetRequests: () -> (vec PasswordResetRequest) query;
+  getUserById: (userId: UserId) -> (opt PublicUser) query;
+  getUsers: () -> (vec PublicUser) query;
+  getUsersPublic: () -> (vec UserSuggestion) query;
+  isCallerAdmin: () -> (bool) query;
+  isOpenAIConfigured: () -> (bool) query;
+  lockUser: (adminToken: text, userId: UserId) ->
+   (variant {
+      err: text;
+      ok: User;
+    });
+  loginWithPassword: (email: text, password: text) ->
+   (variant {
+      err: text;
+      ok: record {
+            token: text;
+            user: PublicUser;
+          };
+    });
+  logout: (token: text) -> ();
+  markNotificationRead: (notifId: NotifId) -> (variant {
+                                                 err: text;
+                                                 ok;
+                                               });
+  requestPasswordReset: (email: text, reason: text) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  resolvePasswordResetRequest: (adminToken: text, requestId: ResetReqId,
+   newStatus: PasswordResetStatus) ->
+   (variant {
+      err: text;
+      ok: PasswordResetRequest;
+    });
+  searchUsers: (queryText: text) -> (vec UserSuggestion) query;
+  sendEmail: (input: Email) -> (variant {
+                                  err: text;
+                                  ok: Email;
+                                });
+  setAppSettings: (adminToken: text, input: AppSettings) ->
+   (variant {
+      err: text;
+      ok;
+    });
+  setOpenAIApiKey: (adminToken: text, key: text) -> (variant {
+                                                       err: text;
+                                                       ok;
+                                                     });
+  suspendUser: (adminToken: text, userId: UserId) ->
+   (variant {
+      err: text;
+      ok: User;
+    });
+  unlockUser: (adminToken: text, userId: UserId) ->
+   (variant {
+      err: text;
+      ok: User;
+    });
+  updateDomain: (adminToken: text, input: Domain) ->
+   (variant {
+      err: text;
+      ok: Domain;
+    });
+  updateEmail: (input: Email) -> (variant {
+                                    err: text;
+                                    ok: Email;
+                                  });
+  updateGroup: (adminToken: text, input: Group) ->
+   (variant {
+      err: text;
+      ok: Group;
+    });
+  updateUser: (adminToken: text, input: User) ->
+   (variant {
+      err: text;
+      ok: User;
+    });
+  validateSession: (token: text) -> (variant {
+                                       err: text;
+                                       ok: PublicUser;
+                                     });
+}

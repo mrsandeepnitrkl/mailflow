@@ -1,0 +1,265 @@
+// Version: 1.0.0
+type AttachId__115413132 = Text;
+type AuditId__36515966 = Text;
+type AuditLog__565429349 =
+  {
+    action : Text;
+    details : Text;
+    id : AuditId__36515966;
+    ipAddress : Text;
+    timestamp : Timestamp__676579697;
+    userId : UserId__380619684
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type DomainId__56382733 = Text;
+type Domain__849172394 =
+  {
+    createdAt : Timestamp__676579697;
+    dkimRecord : Text;
+    dmarcRecord : Text;
+    domain : Text;
+    id : DomainId__56382733;
+    isDefault : Bool;
+    isVerified : Bool;
+    mxRecord : Text;
+    spfRecord : Text
+  };
+type EmailId__92723647 = Text;
+type Email__83655409 =
+  {
+    attachmentIds : [AttachId__115413132];
+    bccEmails : [Text];
+    bodyHtml : Text;
+    bodyText : Text;
+    ccEmails : [Text];
+    createdAt : Timestamp__676579697;
+    folderId : Text;
+    fromEmail : Text;
+    fromName : Text;
+    id : EmailId__92723647;
+    isImportant : Bool;
+    isMuted : Bool;
+    isRead : Bool;
+    isStarred : Bool;
+    labels : [LabelId__470454302];
+    scheduledAt : ?Timestamp__676579697;
+    sentAt : ?Timestamp__676579697;
+    subject : Text;
+    threadId : Text;
+    toEmails : [Text]
+  };
+type FilterActionType__86850956 =
+  {#AddLabel; #DeleteEmail; #MarkRead; #MoveToFolder; #StarEmail};
+type FilterAction__567595062 =
+  {actionType : FilterActionType__86850956; value : Text};
+type FilterCondition__944876208 =
+  {
+    field : FilterField__37954095;
+    operator : FilterOperator__874501102;
+    value : Text
+  };
+type FilterField__37954095 = {#Body; #From; #Subject; #To};
+type FilterOperator__874501102 = {#Contains; #Equals; #StartsWith};
+type FilterRuleId__903957787 = Text;
+type FilterRule__750223488 =
+  {
+    actions : [FilterAction__567595062];
+    conditions : [FilterCondition__944876208];
+    id : FilterRuleId__903957787;
+    isEnabled : Bool;
+    name : Text;
+    userId : UserId__380619684
+  };
+type GroupId__285631595 = Text;
+type Group__103940340 =
+  {
+    aliasEmail : Text;
+    createdAt : Timestamp__676579697;
+    description : Text;
+    id : GroupId__285631595;
+    memberIds : [UserId__380619684];
+    name : Text
+  };
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type LabelId__470454302 = Text;
+type Label__147728815 =
+  {
+    color : Text;
+    id : LabelId__470454302;
+    name : Text;
+    userId : UserId__380619684
+  };
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type LogId__448501096 = Text;
+type LoginLog__727675260 =
+  {
+    id : LogId__448501096;
+    ipAddress : Text;
+    loginAt : Timestamp__676579697;
+    success : Bool;
+    userAgent : Text;
+    userId : UserId__380619684
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type NotifId__104677318 = Text;
+type NotificationType__993146783 = {#AdminAlert; #NewEmail; #SecurityAlert};
+type Notification__985436389 =
+  {
+    createdAt : Timestamp__676579697;
+    id : NotifId__104677318;
+    isRead : Bool;
+    message : Text;
+    notifType : NotificationType__993146783;
+    title : Text;
+    userId : UserId__380619684
+  };
+type PasswordResetRequest__530035997 =
+  {
+    id : ResetReqId__101070217;
+    requestNote : Text;
+    requestedAt : Timestamp__676579697;
+    resolvedAt : ?Timestamp__676579697;
+    status : PasswordResetStatus__889845184;
+    userId : UserId__380619684
+  };
+type PasswordResetStatus__889845184 = {#Approved; #Pending; #Rejected};
+type ResetReqId__101070217 = Text;
+type SpamId__612174465 = Text;
+type SpamReport__771185472 =
+  {
+    createdAt : Timestamp__676579697;
+    emailId : EmailId__92723647;
+    id : SpamId__612174465;
+    reason : Text;
+    reportedBy : UserId__380619684
+  };
+type Timestamp__676579697 = Int;
+type UserId__380619684 = Text;
+type UserRole__1003856204 = {#Admin; #User};
+type UserRole__1073662873 = {#admin; #guest; #user};
+type UserStatus__1039257479 = {#Active; #Locked; #Suspended};
+type User__480652527 =
+  {
+    createdAt : Timestamp__676579697;
+    displayName : Text;
+    email : Text;
+    id : UserId__380619684;
+    lastLoginAt : Timestamp__676579697;
+    mustChangePassword : Bool;
+    passwordHash : Text;
+    principalId : Text;
+    role : UserRole__1003856204;
+    sessionToken : Text;
+    signature : Text;
+    status : UserStatus__1039257479;
+    storageQuota : Nat;
+    storageUsed : Nat;
+    theme : Text;
+    vacationEnabled : Bool;
+    vacationMessage : Text
+  };
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable aiSettings : {var isEnabled : Bool; var openaiApiKey : Text};
+  stable appSettings :
+    {
+      var allowThemeChange : Bool;
+      var brandName : Text;
+      var defaultTheme : Text;
+      var logoUrl : Text;
+      var primaryColor : Text
+    };
+  stable auditLogs :
+    {
+      var root : Node__46230540<AuditId__36515966, AuditLog__565429349>;
+      var size : Nat__490723111
+    };
+  stable counters :
+    {
+      var nextAudit : Nat;
+      var nextDomain : Nat;
+      var nextEmail : Nat;
+      var nextFilter : Nat;
+      var nextGroup : Nat;
+      var nextLabel : Nat;
+      var nextLog : Nat;
+      var nextNotif : Nat;
+      var nextReset : Nat;
+      var nextSpam : Nat;
+      var nextUser : Nat
+    };
+  stable domains :
+    {
+      var root : Node__46230540<DomainId__56382733, Domain__849172394>;
+      var size : Nat__490723111
+    };
+  stable emails :
+    {
+      var root : Node__46230540<EmailId__92723647, Email__83655409>;
+      var size : Nat__490723111
+    };
+  stable failedAttempts :
+    {
+      var root :
+        Node__46230540<Text, {var count : Nat; var lastAttempt : Int}>;
+      var size : Nat__490723111
+    };
+  stable filterRules :
+    {
+      var root :
+        Node__46230540<FilterRuleId__903957787, FilterRule__750223488>;
+      var size : Nat__490723111
+    };
+  stable groups :
+    {
+      var root : Node__46230540<GroupId__285631595, Group__103940340>;
+      var size : Nat__490723111
+    };
+  stable labels :
+    {
+      var root : Node__46230540<LabelId__470454302, Label__147728815>;
+      var size : Nat__490723111
+    };
+  stable loginLogs :
+    {
+      var root : Node__46230540<LogId__448501096, LoginLog__727675260>;
+      var size : Nat__490723111
+    };
+  stable notifications :
+    {
+      var root : Node__46230540<NotifId__104677318, Notification__985436389>;
+      var size : Nat__490723111
+    };
+  stable resetRequests :
+    {
+      var root :
+        Node__46230540<ResetReqId__101070217, PasswordResetRequest__530035997>;
+      var size : Nat__490723111
+    };
+  stable seedState : {var adminSeeded : Bool};
+  stable spamReports :
+    {
+      var root : Node__46230540<SpamId__612174465, SpamReport__771185472>;
+      var size : Nat__490723111
+    };
+  stable userSalts :
+    {var root : Node__46230540<Text, Text>; var size : Nat__490723111};
+  stable users :
+    {
+      var root : Node__46230540<UserId__380619684, User__480652527>;
+      var size : Nat__490723111
+    }
+};

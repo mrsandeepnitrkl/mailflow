@@ -1,0 +1,28 @@
+{
+  "overview": "MailFlow is a complete Gmail-like enterprise webmail platform with inbox, admin panel, group management, domain management, 5 themes, AI-powered features, and mobile-responsive PWA design.",
+  "features": [
+    "Gmail-like inbox with folders, threaded conversations, and preview pane",
+    "Rich text email composer with drag & drop attachments",
+    "5 UI themes: Light, Dark, Glassmorphism, Material, Minimal",
+    "Admin panel: user management, analytics, groups, domains",
+    "AI reply suggestions, summarization, spam/phishing detection",
+    "Real-time notifications with polling and browser push",
+    "Email filters, labels, signatures, vacation auto-responder",
+    "Mobile-first PWA with drawer navigation",
+    "Group email aliases and domain management",
+    "Audit logs, storage quotas, and mailbox export"
+  ],
+  "category": "productivity",
+  "tags": [
+    "email",
+    "webmail",
+    "gmail-like",
+    "admin-panel",
+    "ai",
+    "responsive",
+    "pwa",
+    "themes",
+    "enterprise"
+  ],
+  "last_updated": "2026-05-18T16:27:33.833Z"
+}
